@@ -10,11 +10,13 @@ import com.deskweave.model.RecommendationCategory;
 import com.deskweave.model.Severity;
 import com.deskweave.model.Workspace;
 import com.deskweave.model.WorkspaceType;
+import com.deskweave.service.CapacityPlanningService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
@@ -79,5 +81,34 @@ class CsvAndSerializationTest {
         List<String> recLines = Files.readAllLines(recCsv);
         assertEquals(2, recLines.size());
         assertTrue(recLines.get(1).contains("\"Peak hit 200%, \"\"critical\"\" load\""));
+    }
+
+    @Test
+    void exportsPrintableHtmlCapacityReport(@TempDir Path tempDir) throws Exception {
+        HtmlReportExporter htmlExporter = new HtmlReportExporter();
+        CapacityRecommendation rec = new CapacityRecommendation(
+                1, LocalDateTime.now(), RecommendationCategory.SHORTAGE,
+                Severity.HIGH, 2, WorkspaceType.ROOM, 0.94,
+                "Floor 2 hit <critical> & \"peak\" load", "Add 2 rooms");
+
+        CapacityPlanningService.CapacityReport report = new CapacityPlanningService.CapacityReport(
+                LocalDate.of(2026, 11, 1),
+                LocalDate.of(2026, 11, 30),
+                10,
+                42,
+                64.5,
+                18.2,
+                List.of(rec));
+
+        Path htmlPath = tempDir.resolve("report.html");
+        htmlExporter.exportReport(report, htmlPath);
+        String html = Files.readString(htmlPath);
+
+        assertTrue(html.contains("<!DOCTYPE html>"));
+        assertTrue(html.contains("DeskWeave Capacity Planning Report"));
+        assertTrue(html.contains("64.5%"));
+        assertTrue(html.contains("18.2%"));
+        assertTrue(html.contains("Floor 2 hit &lt;critical&gt; &amp; &quot;peak&quot; load"));
+        assertTrue(html.contains("badge-high"));
     }
 }
