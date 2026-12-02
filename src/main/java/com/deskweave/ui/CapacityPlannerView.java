@@ -8,6 +8,7 @@ import com.deskweave.model.BookingStatus;
 import com.deskweave.model.CapacityRecommendation;
 import com.deskweave.model.Severity;
 import com.deskweave.model.User;
+import com.deskweave.service.BookingExpiryService;
 import com.deskweave.service.CapacityPlanningService;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.ReadOnlyStringWrapper;
@@ -269,7 +270,8 @@ public class CapacityPlannerView extends VBox implements RefreshableView {
                 "Real Time (+0 min)",
                 "+20 min (Demo)",
                 "+60 min (Demo)",
-                "+120 min (Demo)");
+                "+120 min (Demo)",
+                "+24 hours (Demo)");
         offsetBox.setValue(labelForOffset(context.getExpiryService().getSimulatedMinutesOffset()));
         offsetBox.setOnAction(e -> {
             context.getExpiryService().setSimulatedMinutesOffset(parseOffsetMinutes(offsetBox.getValue()));
@@ -457,13 +459,15 @@ public class CapacityPlannerView extends VBox implements RefreshableView {
 
     private void handleRunExpirySweep() {
         try {
-            List<Booking> expired = context.getExpiryService().runExpirySweep(currentUser.getUserId());
+            BookingExpiryService.SweepResult result =
+                    context.getExpiryService().runLifecycleSweep(currentUser.getUserId());
             refreshExpiryFeed();
             updateEffectiveClockLabel();
             runAnalysis(false);
             toastNotifier.accept(
-                    "Expiry sweep complete: " + expired.size() + " booking(s) expired",
-                    expired.isEmpty() ? MainShellView.ToastType.INFO : MainShellView.ToastType.SUCCESS);
+                    "Lifecycle sweep: " + result.expired().size() + " expired, "
+                            + result.completed().size() + " completed",
+                    result.totalChanged() == 0 ? MainShellView.ToastType.INFO : MainShellView.ToastType.SUCCESS);
         } catch (DataAccessException ex) {
             UiAlerts.showError("Expiry Sweep Failed", ex.getMessage());
         }
@@ -503,6 +507,9 @@ public class CapacityPlannerView extends VBox implements RefreshableView {
         if (label.startsWith("+120")) {
             return 120L;
         }
+        if (label.startsWith("+24")) {
+            return 24 * 60L;
+        }
         return 0L;
     }
 
@@ -515,6 +522,9 @@ public class CapacityPlannerView extends VBox implements RefreshableView {
         }
         if (minutes == 120L) {
             return "+120 min (Demo)";
+        }
+        if (minutes == 24 * 60L) {
+            return "+24 hours (Demo)";
         }
         return "Real Time (+0 min)";
     }

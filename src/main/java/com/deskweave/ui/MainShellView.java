@@ -39,6 +39,7 @@ public class MainShellView extends BorderPane {
 
     private static final String KEY_BROWSE = "browse";
     private static final String KEY_MY_BOOKINGS = "my_bookings";
+    private static final String KEY_ADMIN_BOOKINGS = "admin_bookings";
     private static final String KEY_ADMIN_WORKSPACES = "admin_workspaces";
     private static final String KEY_ADMIN_SIMULATOR = "admin_simulator";
     private static final String KEY_ADMIN_CAPACITY = "admin_capacity";
@@ -118,10 +119,12 @@ public class MainShellView extends BorderPane {
             adminSection.getStyleClass().add("sidebar-section-label");
             sidebar.getChildren().add(adminSection);
 
+            AdminBookingsView adminBookingsView = new AdminBookingsView(context, currentUser, this::showToast);
             WorkspaceAdminView workspaceAdminView = new WorkspaceAdminView(context, this::showToast);
             PartitionSimulatorView simulatorView = new PartitionSimulatorView(context, this::showToast);
             CapacityPlannerView capacityPlannerView = new CapacityPlannerView(context, currentUser, this::showToast);
 
+            registerView(sidebar, KEY_ADMIN_BOOKINGS, "All Bookings (Override)", adminBookingsView);
             registerView(sidebar, KEY_ADMIN_WORKSPACES, "Manage Workspaces", workspaceAdminView);
             registerView(sidebar, KEY_ADMIN_SIMULATOR, "Partition Simulator", simulatorView);
             registerView(sidebar, KEY_ADMIN_CAPACITY, "Capacity Planner", capacityPlannerView);
@@ -192,13 +195,13 @@ public class MainShellView extends BorderPane {
         }
     }
 
-    public void recordExpirySweep(int expiredCount, String timestamp) {
-        if (expiredCount > 0) {
-            expiryStatusLabel.setText("Last expiry sweep (" + timestamp + "): expired " + expiredCount + " booking(s)");
-            showToast("Auto-expired " + expiredCount + " unclaimed booking(s)", ToastType.INFO);
+    public void recordExpirySweep(int expiredCount, int completedCount, String timestamp) {
+        expiryStatusLabel.setText("Last sweep (" + timestamp + "): "
+                + expiredCount + " expired, " + completedCount + " completed");
+        if (expiredCount > 0 || completedCount > 0) {
+            showToast("Lifecycle sweep: " + expiredCount + " expired, " + completedCount + " completed",
+                    ToastType.INFO);
             refreshActiveView();
-        } else {
-            expiryStatusLabel.setText("Last expiry sweep (" + timestamp + "): 0 overdue");
         }
     }
 

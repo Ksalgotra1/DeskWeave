@@ -188,12 +188,18 @@ class BookingAndExpiryServiceTest {
                 startedBooking.getBookingId(), bob, LocalDateTime.of(today, LocalTime.of(14, 5)), null));
 
         // At 10:30, checked-in booking is still active -> remains CHECKED_IN
-        expiryService.runExpirySweepAt(LocalDateTime.of(today, LocalTime.of(10, 30)), admin.getUserId());
+        BookingExpiryService.SweepResult midDay = expiryService.runLifecycleSweepAt(
+                LocalDateTime.of(today, LocalTime.of(10, 30)), admin.getUserId());
+        assertEquals(0, midDay.totalChanged());
         assertEquals(BookingStatus.CHECKED_IN,
                 bookingService.findBookingsForUser(alice.getUserId()).get(0).getStatus());
 
         // At 11:05 (past end_time 11:00), checked-in booking upgrades to COMPLETED; cancelled stays CANCELLED
-        expiryService.runExpirySweepAt(LocalDateTime.of(today, LocalTime.of(11, 5)), admin.getUserId());
+        BookingExpiryService.SweepResult postEnd = expiryService.runLifecycleSweepAt(
+                LocalDateTime.of(today, LocalTime.of(11, 5)), admin.getUserId());
+        assertEquals(0, postEnd.expired().size());
+        assertEquals(1, postEnd.completed().size());
+        assertEquals(1, postEnd.totalChanged());
         assertEquals(BookingStatus.COMPLETED,
                 bookingService.findBookingsForUser(alice.getUserId()).get(0).getStatus());
         assertEquals(BookingStatus.CANCELLED,

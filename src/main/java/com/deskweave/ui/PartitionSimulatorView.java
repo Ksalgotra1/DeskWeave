@@ -434,10 +434,14 @@ public class PartitionSimulatorView extends VBox implements RefreshableView {
             typeBox.setValue(types.iterator().next());
         }
 
-        Set<Integer> floors = imported.stream()
+        syncFloorFilterFromRequests(imported);
+    }
+
+    private void syncFloorFilterFromRequests(List<BookingRequest> requests) {
+        Set<Integer> floors = requests.stream()
                 .flatMap(r -> r.getPreferredFloor().stream())
                 .collect(Collectors.toSet());
-        if (floors.size() == 1 && floors.size() == imported.stream().filter(r -> r.getPreferredFloor().isPresent()).count()) {
+        if (floors.size() == 1 && requests.stream().allMatch(r -> r.getPreferredFloor().isPresent())) {
             String label = "Floor " + floors.iterator().next();
             if (!floorBox.getItems().contains(label)) {
                 floorBox.getItems().add(label);
@@ -519,6 +523,7 @@ public class PartitionSimulatorView extends VBox implements RefreshableView {
             datePicker.setValue(snapshot.getTargetDate());
         }
         typeBox.setValue(snapshot.getWorkspaceType());
+        syncFloorFilterFromRequests(snapshot.getAllRequests());
 
         updateKpis(
                 snapshot.getAllRequests().size(),
@@ -701,7 +706,9 @@ public class PartitionSimulatorView extends VBox implements RefreshableView {
                 }
                 if (req.getSlot().getEndTime().isAfter(rangeEnd)) {
                     LocalTime end = req.getSlot().getEndTime();
-                    rangeEnd = end.getMinute() == 0 ? end : LocalTime.of(Math.min(23, end.getHour() + 1), 0);
+                    rangeEnd = end.getMinute() == 0
+                            ? end
+                            : (end.getHour() >= 23 ? LocalTime.of(23, 59) : LocalTime.of(end.getHour() + 1, 0));
                 }
             }
         }

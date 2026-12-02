@@ -2,8 +2,8 @@ package com.deskweave.app;
 
 import com.deskweave.config.AppConfig;
 import com.deskweave.config.AppLogger;
-import com.deskweave.model.Booking;
 import com.deskweave.model.User;
+import com.deskweave.service.BookingExpiryService;
 import com.deskweave.ui.LoginView;
 import com.deskweave.ui.MainShellView;
 import com.deskweave.ui.UiAlerts;
@@ -18,7 +18,6 @@ import javafx.util.Duration;
 
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
-import java.util.List;
 import java.util.Objects;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -100,9 +99,11 @@ public class DeskWeaveApp extends Application {
         expiryTimeline = new Timeline(new KeyFrame(Duration.seconds(30), e ->
                 appContext.getBackgroundExecutor().submit(() -> {
                     try {
-                        List<Booking> expired = appContext.getExpiryService().runExpirySweep(user.getUserId());
+                        BookingExpiryService.SweepResult sweep =
+                                appContext.getExpiryService().runLifecycleSweep(user.getUserId());
                         String ts = LocalTime.now().format(SWEEP_TIME_FMT);
-                        Platform.runLater(() -> shell.recordExpirySweep(expired.size(), ts));
+                        Platform.runLater(() -> shell.recordExpirySweep(
+                                sweep.expired().size(), sweep.completed().size(), ts));
                     } catch (Exception ex) {
                         if (logger != null) {
                             logger.log(Level.WARNING, "Background expiry sweep failed", ex);

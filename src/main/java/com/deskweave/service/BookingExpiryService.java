@@ -21,6 +21,13 @@ public class BookingExpiryService {
     private static final int MAX_FEED_ENTRIES = 50;
     private static final DateTimeFormatter FEED_TIME_FMT = DateTimeFormatter.ofPattern("HH:mm:ss");
 
+    public record SweepResult(List<Booking> expired, List<Booking> completed) {
+
+        public int totalChanged() {
+            return expired.size() + completed.size();
+        }
+    }
+
     private final BookingDao bookingDao;
     private final AppConfig config;
     private final LinkedList<String> recentExpiryFeed = new LinkedList<>();
@@ -47,22 +54,33 @@ public class BookingExpiryService {
      * Runs an auto-expiry sweep using the current (or demo-offset) clock.
      */
     public List<Booking> runExpirySweep(int systemActorUserId) {
-        return runExpirySweepAt(getEffectiveNow(), systemActorUserId);
+        return runLifecycleSweep(systemActorUserId).expired();
+    }
+
+    /**
+     * Runs a combined expiry and completion sweep using the current (or demo-offset) clock.
+     */
+    public SweepResult runLifecycleSweep(int systemActorUserId) {
+        return runLifecycleSweepAt(getEffectiveNow(), systemActorUserId);
     }
 
     /**
      * Expires overdue {@code CONFIRMED} bookings and marks finished {@code CHECKED_IN} bookings as {@code COMPLETED}.
      */
     public List<Booking> runExpirySweepAt(LocalDateTime referenceNow, int systemActorUserId) {
+        return runLifecycleSweepAt(referenceNow, systemActorUserId).expired();
+    }
+
+    public SweepResult runLifecycleSweepAt(LocalDateTime referenceNow, int systemActorUserId) {
         Objects.requireNonNull(referenceNow, "referenceNow must not be null");
         LocalDateTime cutoff = referenceNow.minusMinutes(config.getExpiryGraceMinutes());
-        List<Booking> expired = bookingDao.expireOverdueBookings(cutoff, systemActorUserId);
-        List<Booking> completed = bookingDao.completeFinishedBookings(referenceNow, systemActorUserId);
+        List<Booking> expired = List.copyOf(bookingDao.expireOverdueBookings(cutoff, systemActorUserId));
+        List<Booking> completed = List.copyOf(bookingDao.completeFinishedBookings(referenceNow, systemActorUserId));
 
         String timeStamp = referenceNow.format(FEED_TIME_FMT);
         recordFeedEntries(expired, timeStamp, "Expired");
         recordFeedEntries(completed, timeStamp, "Completed");
-        return expired;
+        return new SweepResult(expired, completed);
     }
 
     private void recordFeedEntries(List<Booking> bookings, String timeStamp, String verb) {
