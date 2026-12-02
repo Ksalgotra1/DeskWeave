@@ -1,4 +1,4 @@
-# DeskWeave — Smart Workspace Booking & Capacity Planning Platform
+# DeskWeave - Smart Workspace Booking & Capacity Planning Platform
 
 **DeskWeave** is a modular Java 21 + OpenJFX 21 + PostgreSQL 16 desktop platform for reserving desks and meeting rooms while giving facilities teams capacity intelligence instead of a plain scheduling grid.
 
@@ -80,15 +80,15 @@ mvn javafx:run
 
 ## Package Structure
 
-- `com.deskweave.app` — Application entry points (`Launcher`, `DeskWeaveApp`) and service wiring (`AppContext`)
-- `com.deskweave.config` — External properties loader (`AppConfig`), `AppLogger`, and salted SHA-256 `PasswordHasher`
-- `com.deskweave.model` — OOP domain hierarchy (`Bookable`, `Workspace`, `Desk`, `MeetingRoom`, `Booking`, `BookingRequest`, `CapacityRecommendation`, `CapacitySimulationSnapshot`)
-- `com.deskweave.exception` — Custom exception hierarchy rooted at `DeskWeaveException`
-- `com.deskweave.engine` — Min-heap `IntervalPartitioningEngine`, `RoomTrack`, and `PartitionResult`
-- `com.deskweave.dao` — `DatabaseManager`, `GenericDao`, and PostgreSQL JDBC DAOs
-- `com.deskweave.service` — `AuthService`, `WorkspaceService`, `BookingService`, `BookingExpiryService`, `CapacityPlanningService`, and `rules/*`
-- `com.deskweave.io` — `CsvBookingIO`, `SnapshotSerializer` (`.dws`), `HtmlReportExporter`, and `ReportExporter`
-- `com.deskweave.ui` — Pure JavaFX views (`MainShellView`, `LoginView`, `EmployeeBookingView`, `MyBookingsView`, `WorkspaceAdminView`, `PartitionSimulatorView`, `CapacityPlannerView`)
+- `com.deskweave.app` - Application entry points (`Launcher`, `DeskWeaveApp`) and service wiring (`AppContext`)
+- `com.deskweave.config` - External properties loader (`AppConfig`), `AppLogger`, and salted SHA-256 `PasswordHasher`
+- `com.deskweave.model` - OOP domain hierarchy (`Bookable`, `Workspace`, `Desk`, `MeetingRoom`, `Booking`, `BookingRequest`, `CapacityRecommendation`, `CapacitySimulationSnapshot`)
+- `com.deskweave.exception` - Custom exception hierarchy rooted at `DeskWeaveException`
+- `com.deskweave.engine` - Min-heap `IntervalPartitioningEngine`, `RoomTrack`, and `PartitionResult`
+- `com.deskweave.dao` - `DatabaseManager`, `GenericDao`, and PostgreSQL JDBC DAOs
+- `com.deskweave.service` - `AuthService`, `WorkspaceService`, `BookingService`, `BookingExpiryService`, `CapacityPlanningService`, and `rules/*`
+- `com.deskweave.io` - `CsvBookingIO`, `SnapshotSerializer` (`.dws`), `HtmlReportExporter`, and `ReportExporter`
+- `com.deskweave.ui` - Pure JavaFX views (`MainShellView`, `LoginView`, `EmployeeBookingView`, `MyBookingsView`, `WorkspaceAdminView`, `PartitionSimulatorView`, `CapacityPlannerView`)
 
 ---
 

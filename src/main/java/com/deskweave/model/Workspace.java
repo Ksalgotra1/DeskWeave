@@ -74,7 +74,7 @@ public abstract class Workspace implements Bookable, Serializable {
 
     @Override
     public String getDisplayName() {
-        return code + " — " + name;
+        return code + " - " + name;
     }
 
     @Override

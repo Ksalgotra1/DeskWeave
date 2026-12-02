@@ -59,7 +59,7 @@ public class DeskWeaveApp extends Application {
                 "Missing /styles/deskweave.css").toExternalForm();
         scene.getStylesheets().add(stylesheet);
 
-        primaryStage.setTitle("DeskWeave — Smart Workspace Booking & Capacity Planning");
+        primaryStage.setTitle("DeskWeave | Smart Workspace Booking & Capacity Planning");
         primaryStage.setMinWidth(960);
         primaryStage.setMinHeight(640);
         primaryStage.setScene(scene);

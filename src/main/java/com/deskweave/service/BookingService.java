@@ -197,7 +197,7 @@ public class BookingService {
                 || booking.getStatus() == BookingStatus.CHECKED_IN
                 || !now.isBefore(slotStart));
         String auditAction = isAdminOverride ? "ADMIN_CANCELLED" : "CANCELLED";
-        String cleanReason = (reason == null || reason.isBlank()) ? "" : " — Reason: " + reason.trim();
+        String cleanReason = (reason == null || reason.isBlank()) ? "" : " (Reason: " + reason.trim() + ")";
         String details = (isAdminOverride ? "Admin override cancel by " : "Cancelled by ")
                 + actor.getFullName() + cleanReason;
 
