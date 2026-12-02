@@ -22,6 +22,7 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
 
@@ -43,10 +44,11 @@ public class LoginView extends StackPane {
     }
 
     private void buildUi() {
+        getStyleClass().add("login-root");
         setPadding(new Insets(32));
 
         Label heading = new Label("DeskWeave");
-        heading.setStyle("-fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: #0f172a;");
+        heading.getStyleClass().add("login-title");
         Label subtitle = new Label("Smart Workspace Booking & Capacity Planning Platform");
         subtitle.getStyleClass().add("muted-label");
 
@@ -85,12 +87,16 @@ public class LoginView extends StackPane {
         Label demoLabel = new Label("Quick-Fill Demo Accounts:");
         demoLabel.getStyleClass().add("muted-label");
 
-        Button aliceBtn = quickFillButton("Employee: Alice", "alice@deskweave.io", "pass123");
-        Button bobBtn = quickFillButton("Employee: Bob", "bob@deskweave.io", "pass123");
-        Button adminBtn = quickFillButton("Admin: Priya", "admin@deskweave.io", "admin123");
+        Button aliceBtn = quickFillButton("Alice (Employee)", "alice@deskweave.io", "pass123");
+        Button bobBtn = quickFillButton("Bob (Employee)", "bob@deskweave.io", "pass123");
+        Button adminBtn = quickFillButton("Priya (Admin)", "admin@deskweave.io", "admin123");
 
         HBox quickFillRow = new HBox(8, aliceBtn, bobBtn, adminBtn);
         quickFillRow.setAlignment(Pos.CENTER_LEFT);
+        for (Button btn : List.of(aliceBtn, bobBtn, adminBtn)) {
+            btn.setMaxWidth(Double.MAX_VALUE);
+            HBox.setHgrow(btn, Priority.ALWAYS);
+        }
 
         VBox card = new VBox(14,
                 heading,
@@ -104,7 +110,7 @@ public class LoginView extends StackPane {
                 demoLabel,
                 quickFillRow
         );
-        card.getStyleClass().add("card");
+        card.getStyleClass().add("login-card");
         card.setMaxWidth(450);
         card.setAlignment(Pos.CENTER_LEFT);
 

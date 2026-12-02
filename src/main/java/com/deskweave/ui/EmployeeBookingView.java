@@ -86,11 +86,14 @@ public class EmployeeBookingView extends VBox implements RefreshableView {
         Label pageTitle = new Label("Browse & Reserve Workspaces");
         pageTitle.getStyleClass().add("page-title");
 
+        Label subtitle = new Label("Filter available desks and meeting rooms by floor, capacity, and amenities.");
+        subtitle.getStyleClass().add("muted-label");
+
         VBox filterCard = buildFilterBar();
         HBox splitBody = new HBox(16, buildWorkspaceTable(), buildBookingPanel());
         VBox.setVgrow(splitBody, Priority.ALWAYS);
 
-        getChildren().addAll(pageTitle, filterCard, splitBody);
+        getChildren().addAll(new VBox(2, pageTitle, subtitle), filterCard, splitBody);
     }
 
     private VBox buildFilterBar() {
@@ -170,6 +173,7 @@ public class EmployeeBookingView extends VBox implements RefreshableView {
 
         workspaceTable.getColumns().setAll(List.of(
                 codeCol, nameCol, typeCol, floorCol, capCol, amenitiesCol, graceCol));
+        workspaceTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         workspaceTable.setPlaceholder(new Label("No active workspaces match your filters."));
         workspaceTable.getSelectionModel().selectedItemProperty().addListener((obs, oldWs, newWs) -> {
             updateSelectedWorkspace(newWs);

@@ -73,6 +73,9 @@ public class MyBookingsView extends VBox implements RefreshableView {
         Label pageTitle = new Label("My Bookings & Waitlist");
         pageTitle.getStyleClass().add("page-title");
 
+        Label subtitle = new Label("Check in within the grace window, cancel reservations, or monitor waitlist promotions.");
+        subtitle.getStyleClass().add("muted-label");
+
         HBox kpiStrip = new HBox(12,
                 kpiCard("Total Reservations", totalKpi),
                 kpiCard("Confirmed", confirmedKpi),
@@ -91,7 +94,7 @@ public class MyBookingsView extends VBox implements RefreshableView {
         VBox waitlistBox = new VBox(8, waitlistTitle, waitlistList);
         waitlistBox.getStyleClass().add("card");
 
-        getChildren().addAll(pageTitle, kpiStrip, toolbar, bookingsTable, waitlistBox);
+        getChildren().addAll(new VBox(2, pageTitle, subtitle), kpiStrip, toolbar, bookingsTable, waitlistBox);
     }
 
     private VBox kpiCard(String title, Label valueLabel) {
@@ -181,6 +184,7 @@ public class MyBookingsView extends VBox implements RefreshableView {
         notesCol.setPrefWidth(220);
 
         bookingsTable.getColumns().setAll(List.of(idCol, wsCol, dateCol, timeCol, attCol, statusCol, notesCol));
+        bookingsTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         bookingsTable.setPlaceholder(new Label("You have no bookings matching this view."));
         bookingsTable.getSelectionModel().selectedItemProperty().addListener((obs, oldB, newB) -> {
             updateActionButtons(newB);
