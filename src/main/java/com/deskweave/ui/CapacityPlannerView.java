@@ -30,11 +30,13 @@ import javafx.scene.control.TabPane;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
+import javafx.util.Duration;
 
 import java.io.File;
 import java.io.IOException;
@@ -73,6 +75,10 @@ public class CapacityPlannerView extends VBox implements RefreshableView {
 
     private final ObservableList<CapacityRecommendation> recRows = FXCollections.observableArrayList();
     private final TableView<CapacityRecommendation> recsTable = new TableView<>(recRows);
+    private final Label detailSeverityBadge = new Label();
+    private final Label detailMetaLabel = new Label("Select a recommendation above to view full details.");
+    private final Label detailSummaryValue = new Label("—");
+    private final Label detailActionValue = new Label("—");
 
     private final CategoryAxis hourAxis = new CategoryAxis();
     private final NumberAxis demandAxis = new NumberAxis();
@@ -168,7 +174,8 @@ public class CapacityPlannerView extends VBox implements RefreshableView {
 
     private TabPane buildTabs() {
         buildRecommendationsTable();
-        VBox recBox = new VBox(recsTable);
+        VBox detailCard = buildRecommendationDetailCard();
+        VBox recBox = new VBox(10, recsTable, detailCard);
         recBox.setPadding(new Insets(10, 0, 0, 0));
         VBox.setVgrow(recsTable, Priority.ALWAYS);
 
@@ -230,15 +237,108 @@ public class CapacityPlannerView extends VBox implements RefreshableView {
         TableColumn<CapacityRecommendation, String> summaryCol = new TableColumn<>("Summary");
         summaryCol.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().getSummary()));
         summaryCol.setPrefWidth(270);
+        installTooltipCellFactory(summaryCol);
 
         TableColumn<CapacityRecommendation, String> actionCol = new TableColumn<>("Suggested Action");
         actionCol.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().getSuggestedAction()));
         actionCol.setPrefWidth(290);
+        installTooltipCellFactory(actionCol);
 
         recsTable.getColumns().setAll(List.of(
                 sevCol, catCol, floorCol, typeCol, metricCol, summaryCol, actionCol));
         recsTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         recsTable.setPlaceholder(new Label("No capacity issues detected for the selected window."));
+        recsTable.getSelectionModel().selectedItemProperty()
+                .addListener((obs, oldRec, newRec) -> updateDetailCard(newRec));
+    }
+
+    private void installTooltipCellFactory(TableColumn<CapacityRecommendation, String> column) {
+        column.setCellFactory(col -> new TableCell<>() {
+            @Override
+            protected void updateItem(String text, boolean empty) {
+                super.updateItem(text, empty);
+                if (empty || text == null || text.isBlank()) {
+                    setText(null);
+                    setTooltip(null);
+                    return;
+                }
+                setText(text);
+                Tooltip tooltip = new Tooltip(text);
+                tooltip.setWrapText(true);
+                tooltip.setMaxWidth(420);
+                tooltip.setShowDelay(Duration.millis(200));
+                setTooltip(tooltip);
+            }
+        });
+    }
+
+    private VBox buildRecommendationDetailCard() {
+        Label heading = new Label("Selected Recommendation");
+        heading.getStyleClass().add("section-title");
+
+        detailSeverityBadge.setVisible(false);
+        detailSeverityBadge.setManaged(false);
+        detailMetaLabel.getStyleClass().add("muted-label");
+
+        HBox header = new HBox(10, heading, detailSeverityBadge, detailMetaLabel);
+        header.setAlignment(Pos.CENTER_LEFT);
+
+        Label sumTitle = new Label("Summary");
+        sumTitle.getStyleClass().add("muted-label");
+        sumTitle.setStyle("-fx-font-weight: bold;");
+
+        detailSummaryValue.setWrapText(true);
+        detailSummaryValue.setMaxWidth(Double.MAX_VALUE);
+        detailSummaryValue.setStyle("-fx-font-size: 13px; -fx-text-fill: #0f172a;");
+
+        VBox summaryBox = new VBox(3, sumTitle, detailSummaryValue);
+        HBox.setHgrow(summaryBox, Priority.ALWAYS);
+
+        Label actTitle = new Label("Suggested Action");
+        actTitle.getStyleClass().add("muted-label");
+        actTitle.setStyle("-fx-font-weight: bold;");
+
+        detailActionValue.setWrapText(true);
+        detailActionValue.setMaxWidth(Double.MAX_VALUE);
+        detailActionValue.setStyle("-fx-font-size: 13px; -fx-font-weight: 600; -fx-text-fill: #1d4ed8;");
+
+        VBox actionBox = new VBox(3, actTitle, detailActionValue);
+        HBox.setHgrow(actionBox, Priority.ALWAYS);
+
+        HBox contentRow = new HBox(24, summaryBox, actionBox);
+        summaryBox.prefWidthProperty().bind(contentRow.widthProperty().multiply(0.5));
+        actionBox.prefWidthProperty().bind(contentRow.widthProperty().multiply(0.5));
+
+        VBox card = new VBox(8, header, contentRow);
+        card.getStyleClass().add("card");
+        card.setPadding(new Insets(12, 16, 12, 16));
+        return card;
+    }
+
+    private void updateDetailCard(CapacityRecommendation rec) {
+        if (rec == null) {
+            detailSeverityBadge.setVisible(false);
+            detailSeverityBadge.setManaged(false);
+            detailMetaLabel.setText("Select a recommendation above to view full details.");
+            detailSummaryValue.setText("—");
+            detailActionValue.setText("—");
+            return;
+        }
+        detailSeverityBadge.setText(rec.getSeverity().name());
+        detailSeverityBadge.getStyleClass().removeAll("severity-high", "severity-medium", "severity-low");
+        detailSeverityBadge.getStyleClass().add(switch (rec.getSeverity()) {
+            case HIGH -> "severity-high";
+            case MEDIUM -> "severity-medium";
+            case LOW -> "severity-low";
+        });
+        detailSeverityBadge.setVisible(true);
+        detailSeverityBadge.setManaged(true);
+
+        detailMetaLabel.setText(rec.getCategory().name()
+                + "  •  Floor " + rec.getFloor() + " " + rec.getWorkspaceType().name()
+                + "  •  Metric: " + String.format("%.1f%%", rec.getMetricValue() * 100.0));
+        detailSummaryValue.setText(rec.getSummary());
+        detailActionValue.setText(rec.getSuggestedAction());
     }
 
     private HBox buildChartsPane() {
@@ -332,6 +432,12 @@ public class CapacityPlannerView extends VBox implements RefreshableView {
             recsKpi.setText(String.valueOf(report.recommendations().size()));
 
             recRows.setAll(report.recommendations());
+            if (!recRows.isEmpty()) {
+                recsTable.getSelectionModel().selectFirst();
+                updateDetailCard(recRows.get(0));
+            } else {
+                updateDetailCard(null);
+            }
             exportCsvBtn.setDisable(false);
             exportHtmlBtn.setDisable(false);
 
