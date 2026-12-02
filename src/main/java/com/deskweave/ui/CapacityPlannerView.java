@@ -60,7 +60,9 @@ public class CapacityPlannerView extends VBox implements RefreshableView {
     private final HtmlReportExporter htmlExporter = new HtmlReportExporter();
 
     private final ComboBox<String> lookbackBox = new ComboBox<>();
-    private final Label windowLabel = new Label("Window: —");
+    private final Label windowLabel = new Label("Window: --");
+    private final Button exportCsvBtn = new Button("Export CSV");
+    private final Button exportHtmlBtn = new Button("Export HTML");
 
     private final Label activeSpacesKpi = new Label("0");
     private final Label bookingsKpi = new Label("0");
@@ -120,12 +122,12 @@ public class CapacityPlannerView extends VBox implements RefreshableView {
             toastNotifier.accept("Capacity analysis updated", MainShellView.ToastType.SUCCESS);
         });
 
-        Button exportCsvBtn = new Button("Export CSV");
         exportCsvBtn.getStyleClass().add("secondary-btn");
+        exportCsvBtn.setDisable(true);
         exportCsvBtn.setOnAction(e -> handleExportCsv());
 
-        Button exportHtmlBtn = new Button("Export HTML");
         exportHtmlBtn.getStyleClass().add("secondary-btn");
+        exportHtmlBtn.setDisable(true);
         exportHtmlBtn.setOnAction(e -> handleExportHtml());
 
         windowLabel.getStyleClass().add("muted-label");
@@ -328,6 +330,8 @@ public class CapacityPlannerView extends VBox implements RefreshableView {
             recsKpi.setText(String.valueOf(report.recommendations().size()));
 
             recRows.setAll(report.recommendations());
+            exportCsvBtn.setDisable(false);
+            exportHtmlBtn.setDisable(false);
 
             List<Booking> bookings = context.getBookingService()
                     .findBookingsInRange(report.fromDate(), report.toDate());

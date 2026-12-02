@@ -238,7 +238,7 @@ public class WorkspaceAdminView extends VBox implements RefreshableView {
 
         Dialog<Workspace> dialog = new Dialog<>();
         UiAlerts.configureDialog(dialog);
-        dialog.setTitle(isEdit ? "Edit Workspace — " + existing.getCode() : "Add New Workspace");
+        dialog.setTitle(isEdit ? "Edit Workspace: " + existing.getCode() : "Add New Workspace");
         dialog.setHeaderText(isEdit ? "Update workspace details" : "Create a new Desk or Meeting Room");
 
         ButtonType saveBtnType = new ButtonType(isEdit ? "Save Changes" : "Create Workspace",

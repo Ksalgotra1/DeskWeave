@@ -90,12 +90,14 @@ public class PartitionSimulatorView extends VBox implements RefreshableView {
     private final ComboBox<WorkspaceType> typeBox = new ComboBox<>();
     private final ComboBox<String> floorBox = new ComboBox<>();
     private final Label sourceStatusLabel = new Label("No requests loaded yet.");
+    private final Button saveSnapBtn = new Button("Save Snapshot (.dws)");
+    private final Button exportCsvBtn = new Button("Export Result CSV");
 
     private final Label requestsKpi = new Label("0");
     private final Label inventoryKpi = new Label("0");
     private final Label minRoomsKpi = new Label("0");
     private final Label deficitKpi = new Label("0");
-    private final Label peakTimeKpi = new Label("—");
+    private final Label peakTimeKpi = new Label("--");
 
     private final ObservableList<AssignmentRow> assignmentRows = FXCollections.observableArrayList();
     private final TableView<AssignmentRow> assignmentsTable = new TableView<>(assignmentRows);
@@ -160,16 +162,16 @@ public class PartitionSimulatorView extends VBox implements RefreshableView {
                 loadDbBtn, importCsvBtn, runBtn);
         row1.setAlignment(Pos.CENTER_LEFT);
 
-        Button saveSnapBtn = new Button("Save Snapshot (.dws)");
         saveSnapBtn.getStyleClass().add("secondary-btn");
+        saveSnapBtn.setDisable(true);
         saveSnapBtn.setOnAction(e -> handleSaveSnapshot());
 
         Button loadSnapBtn = new Button("Load Snapshot (.dws)");
         loadSnapBtn.getStyleClass().add("secondary-btn");
         loadSnapBtn.setOnAction(e -> handleLoadSnapshot());
 
-        Button exportCsvBtn = new Button("Export Result CSV");
         exportCsvBtn.getStyleClass().add("secondary-btn");
+        exportCsvBtn.setDisable(true);
         exportCsvBtn.setOnAction(e -> handleExportCsv());
 
         Button clearBtn = new Button("Clear");
@@ -298,7 +300,7 @@ public class PartitionSimulatorView extends VBox implements RefreshableView {
     }
 
     private void buildOverflowList() {
-        overflowList.setPlaceholder(new Label("No overflow — all requests fit current inventory."));
+        overflowList.setPlaceholder(new Label("No overflow. All requests fit current inventory."));
         overflowList.setCellFactory(list -> new ListCell<>() {
             @Override
             protected void updateItem(String item, boolean empty) {
@@ -668,7 +670,9 @@ public class PartitionSimulatorView extends VBox implements RefreshableView {
         } else {
             deficitKpi.getStyleClass().add("kpi-value");
         }
-        peakTimeKpi.setText(peakTime != null ? peakTime.toString() : "—");
+        peakTimeKpi.setText(peakTime != null ? peakTime.toString() : "--");
+        saveSnapBtn.setDisable(currentResult == null && loadedSnapshot == null);
+        exportCsvBtn.setDisable(currentResult == null);
     }
 
     private void renderEmptyGantt() {
