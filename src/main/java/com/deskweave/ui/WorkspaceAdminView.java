@@ -25,6 +25,7 @@ import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -296,7 +297,16 @@ public class WorkspaceAdminView extends VBox implements RefreshableView {
         errorLabel.setVisible(false);
         errorLabel.setManaged(false);
 
+        ColumnConstraints labelCol = new ColumnConstraints();
+        labelCol.setMinWidth(78);
+        labelCol.setPrefWidth(86);
+        labelCol.setHgrow(Priority.NEVER);
+        ColumnConstraints inputCol = new ColumnConstraints();
+        inputCol.setHgrow(Priority.ALWAYS);
+        inputCol.setFillWidth(true);
+
         GridPane grid = new GridPane();
+        grid.getColumnConstraints().addAll(labelCol, inputCol);
         grid.setHgap(12);
         grid.setVgap(10);
         grid.setPadding(new Insets(12));

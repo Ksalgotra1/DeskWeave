@@ -27,6 +27,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -194,9 +195,28 @@ public class EmployeeBookingView extends VBox implements RefreshableView {
 
         notesArea.setPromptText("Optional meeting or equipment notes...");
         notesArea.setPrefRowCount(2);
+        notesArea.setPrefWidth(220);
+        notesArea.setMinWidth(140);
         notesArea.setWrapText(true);
 
+        datePicker.setMaxWidth(Double.MAX_VALUE);
+        startTimeBox.setMaxWidth(Double.MAX_VALUE);
+        endTimeBox.setMaxWidth(Double.MAX_VALUE);
+        attendeesField.setMaxWidth(Double.MAX_VALUE);
+        notesArea.setMaxWidth(Double.MAX_VALUE);
+
+        ColumnConstraints labelCol = new ColumnConstraints();
+        labelCol.setMinWidth(78);
+        labelCol.setPrefWidth(82);
+        labelCol.setHgrow(Priority.NEVER);
+
+        ColumnConstraints inputCol = new ColumnConstraints();
+        inputCol.setMinWidth(140);
+        inputCol.setHgrow(Priority.ALWAYS);
+        inputCol.setFillWidth(true);
+
         GridPane form = new GridPane();
+        form.getColumnConstraints().addAll(labelCol, inputCol);
         form.setHgap(10);
         form.setVgap(10);
         form.add(new Label("Date"), 0, 0);
@@ -212,6 +232,8 @@ public class EmployeeBookingView extends VBox implements RefreshableView {
         GridPane.setHgrow(datePicker, Priority.ALWAYS);
         GridPane.setHgrow(startTimeBox, Priority.ALWAYS);
         GridPane.setHgrow(endTimeBox, Priority.ALWAYS);
+        GridPane.setHgrow(attendeesField, Priority.ALWAYS);
+        GridPane.setHgrow(notesArea, Priority.ALWAYS);
 
         formErrorLabel.getStyleClass().add("error-label");
         formErrorLabel.setWrapText(true);

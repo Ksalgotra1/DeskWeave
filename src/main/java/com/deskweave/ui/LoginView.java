@@ -16,6 +16,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.Separator;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -52,7 +53,16 @@ public class LoginView extends StackPane {
         Label subtitle = new Label("Smart Workspace Booking & Capacity Planning Platform");
         subtitle.getStyleClass().add("muted-label");
 
+        ColumnConstraints labelCol = new ColumnConstraints();
+        labelCol.setMinWidth(78);
+        labelCol.setPrefWidth(86);
+        labelCol.setHgrow(Priority.NEVER);
+        ColumnConstraints inputCol = new ColumnConstraints();
+        inputCol.setHgrow(Priority.ALWAYS);
+        inputCol.setFillWidth(true);
+
         GridPane form = new GridPane();
+        form.getColumnConstraints().addAll(labelCol, inputCol);
         form.setHgap(12);
         form.setVgap(12);
 
@@ -151,7 +161,16 @@ public class LoginView extends StackPane {
         ButtonType createBtnType = new ButtonType("Create Account", ButtonBar.ButtonData.OK_DONE);
         dialog.getDialogPane().getButtonTypes().addAll(createBtnType, ButtonType.CANCEL);
 
+        ColumnConstraints labelCol = new ColumnConstraints();
+        labelCol.setMinWidth(84);
+        labelCol.setPrefWidth(90);
+        labelCol.setHgrow(Priority.NEVER);
+        ColumnConstraints inputCol = new ColumnConstraints();
+        inputCol.setHgrow(Priority.ALWAYS);
+        inputCol.setFillWidth(true);
+
         GridPane grid = new GridPane();
+        grid.getColumnConstraints().addAll(labelCol, inputCol);
         grid.setHgap(10);
         grid.setVgap(10);
         grid.setPadding(new Insets(16));
@@ -164,6 +183,11 @@ public class LoginView extends StackPane {
         deptInput.setPromptText("Engineering");
         PasswordField passInput = new PasswordField();
         passInput.setPromptText("Minimum 6 characters");
+
+        GridPane.setHgrow(nameInput, Priority.ALWAYS);
+        GridPane.setHgrow(emailInput, Priority.ALWAYS);
+        GridPane.setHgrow(deptInput, Priority.ALWAYS);
+        GridPane.setHgrow(passInput, Priority.ALWAYS);
 
         grid.add(new Label("Full Name"), 0, 0);
         grid.add(nameInput, 1, 0);
