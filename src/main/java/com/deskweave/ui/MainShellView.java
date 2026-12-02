@@ -118,15 +118,13 @@ public class MainShellView extends BorderPane {
             adminSection.getStyleClass().add("sidebar-section-label");
             sidebar.getChildren().add(adminSection);
 
-            registerView(sidebar, KEY_ADMIN_WORKSPACES, "Manage Workspaces",
-                    buildPhase5Placeholder("Workspace Inventory Admin",
-                            "Add, edit, and activate/deactivate Desks & Meeting Rooms (coming in Phase 5)."));
-            registerView(sidebar, KEY_ADMIN_SIMULATOR, "Partition Simulator",
-                    buildPhase5Placeholder("Interval Partitioning Simulator",
-                            "Import CSV demand, inspect min-heap room tracks & overflow, and save/load .dws snapshots (coming in Phase 5)."));
-            registerView(sidebar, KEY_ADMIN_CAPACITY, "Capacity Planner",
-                    buildPhase5Placeholder("Capacity Planning & Demo Controls",
-                            "Mine 30-day utilization, no-show, and size-mismatch rules + export CSV reports (coming in Phase 5)."));
+            WorkspaceAdminView workspaceAdminView = new WorkspaceAdminView(context, this::showToast);
+            PartitionSimulatorView simulatorView = new PartitionSimulatorView(context, this::showToast);
+            CapacityPlannerView capacityPlannerView = new CapacityPlannerView(context, currentUser, this::showToast);
+
+            registerView(sidebar, KEY_ADMIN_WORKSPACES, "Manage Workspaces", workspaceAdminView);
+            registerView(sidebar, KEY_ADMIN_SIMULATOR, "Partition Simulator", simulatorView);
+            registerView(sidebar, KEY_ADMIN_CAPACITY, "Capacity Planner", capacityPlannerView);
         }
         return sidebar;
     }
@@ -220,19 +218,5 @@ public class MainShellView extends BorderPane {
             toastLabel.setManaged(false);
         });
         toastTimer.playFromStart();
-    }
-
-    private static Node buildPhase5Placeholder(String titleText, String bodyText) {
-        Label title = new Label(titleText);
-        title.getStyleClass().add("page-title");
-        Label body = new Label(bodyText);
-        body.getStyleClass().add("muted-label");
-        body.setWrapText(true);
-        VBox card = new VBox(10, title, body);
-        card.getStyleClass().add("card");
-        card.setMaxWidth(620);
-        StackPane wrapper = new StackPane(card);
-        wrapper.setAlignment(Pos.TOP_LEFT);
-        return wrapper;
     }
 }
